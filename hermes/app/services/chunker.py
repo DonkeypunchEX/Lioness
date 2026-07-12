@@ -1,0 +1,42 @@
+from app.models import Chunk, Section
+
+
+class Chunker:
+    """Split sections into word-bounded chunks with overlap.
+
+    Chunk size must stay under the embedding model's max sequence length —
+    all-MiniLM-L6-v2 silently truncates at 256 tokens, so the default of
+    200 words (set in config) keeps every chunk fully embedded.
+    """
+
+    def __init__(self, chunk_size: int = 200, overlap: int = 40) -> None:
+        if overlap >= chunk_size:
+            raise ValueError("overlap must be smaller than chunk_size")
+        self.chunk_size = chunk_size
+        self.overlap = overlap
+
+    def chunk_sections(self, sections: list[Section]) -> list[Chunk]:
+        chunks: list[Chunk] = []
+        for section in sections:
+            words = section.text.split()
+            if not words:
+                continue
+            if len(words) <= self.chunk_size:
+                chunks.append(
+                    Chunk(text=section.text, heading=section.heading, page=section.page)
+                )
+                continue
+            start = 0
+            while start < len(words):
+                end = min(start + self.chunk_size, len(words))
+                chunks.append(
+                    Chunk(
+                        text=" ".join(words[start:end]),
+                        heading=section.heading,
+                        page=section.page,
+                    )
+                )
+                if end == len(words):
+                    break
+                start = end - self.overlap
+        return chunks
