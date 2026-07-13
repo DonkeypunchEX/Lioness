@@ -95,6 +95,7 @@ def sync_library(store: VectorStore | None = None, rebuild: bool = False) -> Syn
     with session_scope() as db:
         last_version = 0 if rebuild else int(get_sync_value(db, SYNC_KEY, "0"))
         if rebuild:
+            store.reset()  # drop orphaned embeddings, not just DB rows
             db.query(ProcessedPaper).delete()
             db.commit()
 
@@ -119,6 +120,7 @@ def sync_library(store: VectorStore | None = None, rebuild: bool = False) -> Syn
                 else:
                     report.skipped += 1
             except Exception:
+                db.rollback()  # a failed commit would poison the session
                 report.failed += 1
                 report.failures.append(item.get("key", "?"))
                 logger.exception("Failed to process %s", item.get("key"))

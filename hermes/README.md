@@ -6,14 +6,14 @@ your Zotero library, Hermes ingests their PDFs into a local vector database,
 and Claude answers your questions grounded in — and cited against — the
 actual text of your papers.
 
-```
+```text
 R Discovery ──sync──▶ Zotero library ──Hermes sync──▶ ChromaDB (local)
                                                           │
                         your question ──▶ retrieval ──▶ Claude ──▶ cited answer
 ```
 
-Everything except the Claude API call runs locally: PDFs, embeddings, and the
-search index never leave your machine.
+Everything except the AI provider's API call runs locally: PDFs, embeddings,
+and the search index never leave your machine.
 
 ## Setup
 
@@ -28,12 +28,15 @@ pip install -r requirements.txt
 cp .env.example .env            # then fill in your keys
 ```
 
-You need two credentials in `.env`:
+You need Zotero credentials plus one AI-provider key in `.env`:
 
 - `ZOTERO_API_KEY` / `ZOTERO_USER_ID` — from
   [zotero.org/settings/keys](https://www.zotero.org/settings/keys)
   (read access is enough)
-- `ANTHROPIC_API_KEY` — from the [Anthropic Console](https://platform.claude.com/)
+- `ANTHROPIC_API_KEY` — required with `AI_PROVIDER=claude` (the default); from
+  the [Anthropic Console](https://platform.claude.com/)
+- `OPENAI_API_KEY` — required only with `AI_PROVIDER=openai` (also uncomment
+  `openai` in `requirements.txt`)
 
 In R Discovery, enable Zotero sync (Profile → Integrations) so saved papers
 land in your Zotero library automatically. Zotero must be set to store PDF
@@ -87,7 +90,7 @@ Interactive docs at `http://127.0.0.1:8000/docs` once running.
 |---|---|---|
 | Sync | `app/services/zotero.py` | Version-based incremental sync; downloads stored PDF attachments via the Zotero API |
 | Parse | `app/services/pdf_engine.py` | Heading-aware section extraction with page numbers; drops references/acknowledgements |
-| Chunk | `app/services/chunker.py` | 200-word chunks with 40-word overlap (sized to the embedding model's 256-token limit) |
+| Chunk | `app/services/chunker.py` | 150-word chunks with 30-word overlap (sized to the embedding model's 256-token limit at ~1.3–1.6 tokens/word) |
 | Index | `app/services/vector_store.py` | ChromaDB (cosine) with sentence-transformers embeddings; upserts so updated papers replace their old chunks |
 | Answer | `app/providers/` | Claude by default (`claude-opus-4-8`); pluggable — set `AI_PROVIDER=openai` for OpenAI |
 

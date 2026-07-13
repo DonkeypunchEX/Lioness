@@ -5,11 +5,12 @@ class Chunker:
     """Split sections into word-bounded chunks with overlap.
 
     Chunk size must stay under the embedding model's max sequence length —
-    all-MiniLM-L6-v2 silently truncates at 256 tokens, so the default of
-    200 words (set in config) keeps every chunk fully embedded.
+    all-MiniLM-L6-v2 silently truncates at 256 tokens. Dense technical text
+    tokenizes at ~1.3-1.6 tokens per whitespace word, so the 150-word default
+    (set in config) keeps every chunk fully embedded with margin to spare.
     """
 
-    def __init__(self, chunk_size: int = 200, overlap: int = 40) -> None:
+    def __init__(self, chunk_size: int = 150, overlap: int = 30) -> None:
         if overlap >= chunk_size:
             raise ValueError("overlap must be smaller than chunk_size")
         self.chunk_size = chunk_size

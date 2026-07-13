@@ -21,12 +21,13 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     max_answer_tokens: int = 16000
 
-    # Retrieval. all-MiniLM-L6-v2 truncates input at 256 tokens, so chunks
-    # must stay well under that (~200 words). If you switch to a
-    # longer-context embedding model, raise chunk_size_words accordingly.
+    # Retrieval. all-MiniLM-L6-v2 truncates input at 256 tokens. Dense
+    # technical text runs ~1.3-1.6 tokens per whitespace word, so 150 words
+    # stays under the cap with margin. If you switch to a longer-context
+    # embedding model, raise chunk_size_words accordingly.
     embedding_model: str = "all-MiniLM-L6-v2"
-    chunk_size_words: int = 200
-    chunk_overlap_words: int = 40
+    chunk_size_words: int = 150
+    chunk_overlap_words: int = 30
     top_k: int = 5
 
     # Storage

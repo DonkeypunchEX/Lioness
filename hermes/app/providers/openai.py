@@ -23,4 +23,10 @@ class OpenAIProvider(AIProvider):
                 },
             ],
         )
-        return (response.choices[0].message.content or "").strip()
+        choice = response.choices[0]
+        if choice.message.refusal:
+            return "The model declined to answer this question."
+        answer = (choice.message.content or "").strip()
+        if choice.finish_reason == "length":
+            answer += "\n\n[Answer truncated — raise MAX_ANSWER_TOKENS to continue.]"
+        return answer

@@ -69,7 +69,8 @@ def extract_sections(pdf_path: str) -> list[Section]:
     Reference/acknowledgement sections are dropped — their text is noise for
     retrieval. Anything before the first detected heading is kept as
     'Preamble' (usually title + abstract on papers without an explicit
-    Abstract heading).
+    Abstract heading). Sections spanning pages are split at page boundaries
+    (keeping the same heading) so every chunk cites the page its text is on.
     """
     sections: list[Section] = []
     heading, parts, page_start = "Preamble", [], 1
@@ -81,6 +82,10 @@ def extract_sections(pdf_path: str) -> list[Section]:
 
     with fitz.open(pdf_path) as doc:
         for page_num, page in enumerate(doc, start=1):
+            if parts:
+                flush()
+                parts = []
+            page_start = page_num
             for block in page.get_text("blocks"):
                 text = block[4].strip()
                 if len(text) < MIN_BLOCK_LEN:
