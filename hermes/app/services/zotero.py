@@ -23,7 +23,11 @@ class ZoteroConnector:
 
     def library_version(self) -> int:
         """Current Zotero library version (the correct cursor for syncing)."""
-        return int(self.zot.last_modified_version)
+        # Method in current pyzotero; was a property in some older releases.
+        version = self.zot.last_modified_version
+        if callable(version):
+            version = version()
+        return int(version)
 
     def get_items_since(self, version: int) -> list[dict]:
         """All regular items modified after the given library version.
