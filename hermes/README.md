@@ -65,6 +65,22 @@ python scripts/ask_question.py "What evidence links X to Y?"
 Answers cite numbered excerpts, and each source is listed with paper title,
 section, and page.
 
+**3. Or run the API:**
+
+```bash
+uvicorn app.api:app --reload
+```
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/ask` | POST | `{"question": "...", "top_k": 5}` → answer + cited sources |
+| `/sync` | POST | Start a background sync (`?rebuild=true` to re-ingest everything); returns 409 if one is already running |
+| `/sync/status` | GET | Whether a sync is running, plus the last sync report |
+| `/papers` | GET | All ingested papers |
+| `/health` | GET | Liveness check |
+
+Interactive docs at `http://127.0.0.1:8000/docs` once running.
+
 ## How it works
 
 | Stage | Module | Notes |
@@ -82,7 +98,7 @@ only the failures.
 
 ## Roadmap
 
-- FastAPI endpoints (`/ask`, `/sync`) and a web UI
+- Web UI on top of the API
 - Scheduled background sync
 - Smarter section parsing (GROBID)
 - Local LLM provider

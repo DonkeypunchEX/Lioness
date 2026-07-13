@@ -10,9 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.database import ProcessedPaper, init_db, session_scope
-from app.providers.factory import get_ai_provider
-from app.services.vector_store import VectorStore
+from app.services.qa import answer_question
 
 
 def main() -> int:
@@ -23,33 +21,16 @@ def main() -> int:
         print("No question given.")
         return 1
 
-    init_db()
-    store = VectorStore()
-    provider = get_ai_provider()
-
-    results = store.query(question)
-    if not results:
+    result = answer_question(question)
+    if result is None:
         print("No relevant documents found. Run scripts/process_new_papers.py first?")
         return 1
 
-    contexts = [
-        f"[{i}] ({r['heading']}, p.{r['page']}) {r['text']}"
-        for i, r in enumerate(results, start=1)
-    ]
-    answer = provider.ask(question, contexts)
-
-    with session_scope() as db:
-        titles = {
-            r["paper_id"]: (db.get(ProcessedPaper, r["paper_id"]) or ProcessedPaper()).title
-            or r["paper_id"]
-            for r in results
-        }
-
     print("\n--- Answer ---\n")
-    print(answer)
+    print(result.answer)
     print("\n--- Sources ---")
-    for i, r in enumerate(results, start=1):
-        print(f"[{i}] {titles[r['paper_id']]} — {r['heading']}, p.{r['page']}")
+    for s in result.sources:
+        print(f"[{s.index}] {s.title} — {s.heading}, p.{s.page}")
     return 0
 
 
