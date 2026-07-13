@@ -1,9 +1,12 @@
+import logging
+
 import chromadb
 from chromadb.utils import embedding_functions
 
 from app.config import settings
 from app.models import Chunk
 
+logger = logging.getLogger("hermes.vector_store")
 
 COLLECTION_NAME = "paper_chunks"
 
@@ -31,8 +34,11 @@ class VectorStore:
         """
         try:
             self.client.delete_collection(COLLECTION_NAME)
-        except Exception:
+        except ValueError:
             pass  # collection didn't exist yet
+        except Exception:
+            logger.warning("Failed to delete collection during rebuild", exc_info=True)
+            raise
         self.collection = self._open_collection()
 
     def replace_paper(self, paper_id: str, chunks: list[Chunk]) -> None:
@@ -55,7 +61,7 @@ class VectorStore:
     def query(self, query_text: str, top_k: int | None = None) -> list[dict]:
         results = self.collection.query(
             query_texts=[query_text],
-            n_results=top_k or settings.top_k,
+            n_results=settings.top_k if top_k is None else top_k,
         )
         if not results["documents"] or not results["documents"][0]:
             return []
