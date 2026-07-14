@@ -3,6 +3,7 @@ from app.providers.base import AIProvider
 
 
 def get_ai_provider() -> AIProvider:
+    """Instantiate the provider selected by AI_PROVIDER."""
     name = settings.ai_provider.lower()
     if name == "claude":
         from app.providers.claude import ClaudeProvider

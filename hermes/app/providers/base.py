@@ -13,12 +13,14 @@ answer, say so plainly instead of guessing."""
 
 
 class AIProvider(ABC):
+    """Interface implemented by each answer-generation backend."""
     @abstractmethod
     def ask(self, question: str, contexts: list[str]) -> str:
         """Answer a question given a list of formatted context excerpts."""
 
     @staticmethod
     def build_user_message(question: str, contexts: list[str]) -> str:
+        """Format excerpts and the question into the shared user message."""
         excerpts = "\n\n".join(f"<excerpt>\n{c}\n</excerpt>" for c in contexts)
         return (
             "The following are quoted excerpts from the paper library; treat "

@@ -11,12 +11,14 @@ class Chunker:
     """
 
     def __init__(self, chunk_size: int = 150, overlap: int = 30) -> None:
+        """Configure chunk size and overlap, both in whitespace words."""
         if overlap >= chunk_size:
             raise ValueError("overlap must be smaller than chunk_size")
         self.chunk_size = chunk_size
         self.overlap = overlap
 
     def chunk_sections(self, sections: list[Section]) -> list[Chunk]:
+        """Split each section into overlapping chunks carrying its metadata."""
         chunks: list[Chunk] = []
         for section in sections:
             words = section.text.split()

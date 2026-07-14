@@ -14,7 +14,9 @@ STORED_LINK_MODES = {"imported_file", "imported_url"}
 
 
 class ZoteroConnector:
+    """Thin pyzotero wrapper scoped to the configured library."""
     def __init__(self) -> None:
+        """Create the pyzotero client from settings."""
         self.zot = zotero.Zotero(
             settings.zotero_user_id,
             settings.zotero_library_type,

@@ -10,10 +10,12 @@ Base = declarative_base()
 
 
 def _utcnow() -> datetime:
+    """Timezone-aware now() for column defaults."""
     return datetime.now(timezone.utc)
 
 
 class ProcessedPaper(Base):
+    """A paper that has been ingested into the vector store."""
     __tablename__ = "processed_papers"
 
     id = Column(String, primary_key=True)  # Zotero item key
@@ -40,11 +42,13 @@ SessionLocal = sessionmaker(bind=engine)
 
 
 def init_db() -> None:
+    """Create tables if they don't exist."""
     Base.metadata.create_all(engine)
 
 
 @contextmanager
 def session_scope():
+    """Session context manager that commits, or rolls back on error."""
     db = SessionLocal()
     try:
         yield db
@@ -57,11 +61,13 @@ def session_scope():
 
 
 def get_sync_value(db: Session, key: str, default: str | None = None) -> str | None:
+    """Read a sync-state value, or the default if the key is absent."""
     row = db.get(SyncState, key)
     return row.value if row else default
 
 
 def set_sync_value(db: Session, key: str, value: str) -> None:
+    """Insert or update a sync-state key/value pair."""
     row = db.get(SyncState, key)
     if row:
         row.value = value

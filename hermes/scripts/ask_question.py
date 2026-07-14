@@ -14,6 +14,7 @@ from app.services.qa import answer_question
 
 
 def main() -> int:
+    """CLI entry point."""
     question = " ".join(sys.argv[1:]).strip() or input(
         "Ask a question about your papers: "
     ).strip()

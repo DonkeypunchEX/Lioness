@@ -24,6 +24,7 @@ SYNC_KEY = "zotero_library_version"
 
 @dataclass
 class SyncReport:
+    """Outcome counts for one sync run."""
     library_version: int = 0
     up_to_date: bool = False
     items_seen: int = 0

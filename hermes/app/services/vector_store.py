@@ -12,7 +12,9 @@ COLLECTION_NAME = "paper_chunks"
 
 
 class VectorStore:
+    """ChromaDB-backed chunk index using sentence-transformer embeddings."""
     def __init__(self) -> None:
+        """Open the persistent client, embedding function, and collection."""
         self.client = chromadb.PersistentClient(path=settings.vector_db_path)
         self.embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
             model_name=settings.embedding_model
@@ -20,6 +22,7 @@ class VectorStore:
         self.collection = self._open_collection()
 
     def _open_collection(self):
+        """Get or create the chunk collection (cosine space)."""
         return self.client.get_or_create_collection(
             name=COLLECTION_NAME,
             embedding_function=self.embedding_fn,
@@ -56,9 +59,11 @@ class VectorStore:
         )
 
     def delete_paper(self, paper_id: str) -> None:
+        """Remove all chunks belonging to a paper."""
         self.collection.delete(where={"paper_id": paper_id})
 
     def query(self, query_text: str, top_k: int | None = None) -> list[dict]:
+        """Top-k most similar chunks with metadata and distances."""
         results = self.collection.query(
             query_texts=[query_text],
             n_results=settings.top_k if top_k is None else top_k,

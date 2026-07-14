@@ -10,6 +10,7 @@ from app.services.vector_store import VectorStore
 
 @dataclass
 class Source:
+    """A cited source shown alongside an answer."""
     index: int
     paper_id: str
     title: str
@@ -19,6 +20,7 @@ class Source:
 
 @dataclass
 class Answer:
+    """A generated answer with its cited sources."""
     question: str
     answer: str
     sources: list[Source]
