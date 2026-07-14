@@ -1,3 +1,5 @@
+"""Application configuration via environment variables and .env."""
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 

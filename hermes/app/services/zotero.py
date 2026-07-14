@@ -1,3 +1,5 @@
+"""Zotero API connector: incremental sync and PDF download."""
+
 import os
 
 from pyzotero import zotero

@@ -1,3 +1,5 @@
+"""Section-to-chunk splitting sized for the embedding model."""
+
 from app.models import Chunk, Section
 
 

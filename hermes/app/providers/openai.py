@@ -1,3 +1,5 @@
+"""OpenAI answer provider."""
+
 from openai import OpenAI
 
 from app.config import settings

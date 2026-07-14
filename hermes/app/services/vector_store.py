@@ -1,3 +1,5 @@
+"""ChromaDB vector index for paper chunks."""
+
 import logging
 
 import chromadb

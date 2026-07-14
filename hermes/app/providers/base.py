@@ -1,3 +1,5 @@
+"""Provider interface and the shared grounding prompt."""
+
 from abc import ABC, abstractmethod
 
 SYSTEM_PROMPT = """You are Hermes, a research assistant answering questions from a personal \

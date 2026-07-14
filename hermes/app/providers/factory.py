@@ -1,3 +1,5 @@
+"""Provider selection based on configuration."""
+
 from app.config import settings
 from app.providers.base import AIProvider
 

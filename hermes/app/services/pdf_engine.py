@@ -1,3 +1,5 @@
+"""PDF text and section extraction with heading detection."""
+
 import re
 
 import fitz  # PyMuPDF

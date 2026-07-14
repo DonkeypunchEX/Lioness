@@ -1,3 +1,5 @@
+"""Shared dataclasses for sections and retrieval chunks."""
+
 from dataclasses import dataclass
 
 

@@ -1,3 +1,5 @@
+"""SQLAlchemy models and session helpers for sync state."""
+
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
