@@ -1,0 +1,18 @@
+pydantic>=2.7
+pydantic-settings>=2.3
+pyzotero>=1.5.25
+PyMuPDF>=1.24
+# <1.0: chromadb 1.0.0-1.5.9 carries an unpatched pre-auth RCE in its server
+# component (CVE-2026-45829 / GHSA-f4j7-r4q5-qw2c). Hermes only uses the
+# embedded PersistentClient (no server exposed), but stay off the vulnerable
+# line until upstream ships a fix. Never run `chroma run` against this data
+# dir on an exposed port.
+chromadb>=0.5,<1.0
+sentence-transformers>=3.0
+SQLAlchemy>=2.0
+anthropic>=0.49
+fastapi>=0.115
+uvicorn[standard]>=0.34
+
+# Optional — only needed when AI_PROVIDER=openai
+# openai>=1.50
